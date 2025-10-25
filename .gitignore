@@ -1,0 +1,17 @@
+# --- Docker & OS ---
+.env
+db_data/
+*.log
+
+# --- Drupal ---
+drupal/vendor/
+drupal/web/core/
+drupal/web/modules/contrib/
+drupal/web/profiles/
+drupal/web/themes/contrib/
+drupal/web/sites/default/files/
+drupal/web/sites/default/settings.php
+
+# --- IDE ---
+.idea/
+.vscode/

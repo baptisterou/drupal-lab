@@ -1,0 +1,57 @@
+
+services:
+  db:
+    image: mariadb:10.6
+    container_name: drupal_db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  php-apache:
+    build:
+      context: ./docker/php-apache
+    container_name: drupal_web
+    depends_on:
+      - db
+    volumes:
+      - ./drupal:/var/www/html
+    environment:
+      APACHE_DOCUMENT_ROOT: /var/www/html/web
+      XDEBUG_MODE: debug
+      XDEBUG_CONFIG: client_host=host.docker.internal client_port=9003
+    ports:
+      - "8080:80"
+
+  composer:
+    image: composer:2
+    container_name: drupal_composer
+    working_dir: /app
+    volumes:
+      - ./drupal:/app
+    entrypoint: ["composer"]
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: drupal_pma
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${DB_USER}
+      PMA_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8081:80"
+
+volumes:
+  db_data:
